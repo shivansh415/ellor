@@ -1,0 +1,32 @@
+.curtain { --n: 7; position: fixed; z-index: 48; inset: 0; overflow: hidden; visibility: hidden; color: var(--white); }
+.curtain[data-on] { visibility: visible; }
+.curtain[data-over] { z-index: 70; }
+
+.tower { position: absolute; top: 0; bottom: 0; width: calc(100% / var(--n) + 1px); background: var(--tone); transform: translateY(calc(100% + 90px)); will-change: transform; }
+/* the setback at the top of a tower, seen only while they stand as a skyline */
+.tower::before { content: ''; position: absolute; left: var(--from, 22%); width: var(--wide, 56%); bottom: calc(100% - 1px); height: var(--crown, 34px); background: inherit; }
+.tower:nth-child(1) { left: 0; --tone: #251915; --crown: 0px; }
+.tower:nth-child(2) { left: calc(100% / var(--n)); --tone: #2c1e19; --from: 0%; --wide: 62%; }
+.tower:nth-child(3) { left: calc(200% / var(--n)); --tone: #211613; --crown: 14px; }
+.tower:nth-child(4) { left: calc(300% / var(--n)); --tone: #30211b; --from: 38%; --wide: 24%; --crown: 78px; }
+.tower:nth-child(5) { left: calc(400% / var(--n)); --tone: #261a16; --crown: 0px; }
+.tower:nth-child(6) { left: calc(500% / var(--n)); --tone: #2b1d18; --from: 30%; --wide: 70%; --crown: 46px; }
+.tower:nth-child(7) { left: calc(600% / var(--n)); --tone: #221714; --crown: 20px; }
+
+/* the name, letter by letter; each svg is the whole word with one letter in it */
+.name { position: absolute; left: 50%; top: 50%; width: min(58vw, 760px); translate: -50% -50%; display: grid; }
+.name span { grid-area: 1 / 1; overflow: hidden; }
+.name svg { display: block; width: 100%; transform: translateY(115%); will-change: transform; }
+
+/* a page in the other language opens with the towers closed (see Shell) */
+:global(:root[data-arrive]) .curtain { visibility: visible; z-index: 70; }
+:global(:root[data-arrive]) :is(.tower, .name svg) { transform: none; }
+
+@media (max-width: 860px) {
+  .curtain { --n: 5; }
+  .tower:nth-child(n + 6) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .curtain[data-on] .tower { display: block; transform: none; }
+  .name { display: none; }
+}

@@ -1,0 +1,53 @@
+/* Two doors of ribbed glass over an upright film. --open runs from 0 to 1 with the scroll. */
+.section { position: relative; height: 230vh; background: var(--espresso); color: var(--white); }
+.pin {
+  --open: 0; --rib: clamp(15px, 2.1vw, 40px); --film: 56.25vh; --film: 56.25dvh;
+  position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden;
+}
+.film { isolation: isolate; position: absolute; top: 0; bottom: 0; left: calc(50% - var(--film) / 2); width: var(--film); overflow: hidden; }
+.film video { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(calc(1.14 - .14 * var(--open))); }
+.film::after { content: ''; position: absolute; inset: auto 0 0; height: 26%; background: linear-gradient(0deg, rgb(32 18 12 / .6), rgb(32 18 12 / 0)); pointer-events: none; }
+
+.controls { position: absolute; z-index: 1; left: 0; right: 0; bottom: max(24px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 10px; }
+.controls button {
+  min-width: 104px; min-height: 46px; padding: 0 1.2em; border-radius: 99px; background: rgb(32 21 19 / .5); color: var(--white);
+  box-shadow: inset 0 0 0 1px rgb(250 246 241 / .7); font-size: 15px; font-weight: 500; white-space: nowrap; transition: background .4s, color .4s;
+}
+
+.door { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; pointer-events: none; will-change: transform; }
+.door[data-side='left'] { left: 0; transform: translate3d(calc(var(--film) / -2 * var(--open)), 0, 0); }
+.door[data-side='right'] { right: 0; transform: translate3d(calc(var(--film) / 2 * var(--open)), 0, 0); }
+.door canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.door i { position: absolute; width: var(--rib); }
+/* the round of every rib, counted from the seam */
+.door::before {
+  content: ''; position: absolute; z-index: 1; inset: 0;
+  background:
+    repeating-linear-gradient(var(--from), rgb(32 18 12 / .5) 0, rgb(32 18 12 / .08) calc(var(--rib) * .3), rgb(255 246 232 / .2) calc(var(--rib) * .46), rgb(32 18 12 / .06) calc(var(--rib) * .64), rgb(32 18 12 / .5) var(--rib)),
+    rgb(32 18 12 / .36);
+}
+/* the brass edge the two doors meet on */
+.door::after { content: ''; position: absolute; z-index: 2; top: 0; bottom: 0; width: clamp(4px, .5vw, 8px); background: linear-gradient(90deg, #7d5f38, #d9bd8b 45%, #8a6a40); box-shadow: 0 0 18px rgb(32 18 12 / .5); }
+.door[data-side='left'] { --from: 270deg; }
+.door[data-side='left']::after { right: 0; }
+.door[data-side='right'] { --from: 90deg; }
+.door[data-side='right']::after { left: 0; }
+.door span { position: absolute; z-index: 2; top: 50%; translate: 0 -54%; font: var(--weight, 400) min(6.2vw, 19vh)/max(1, var(--lead, 0)) var(--head); letter-spacing: -.035em; white-space: nowrap; }
+.door[data-side='left'] span { right: .34em; }
+.door[data-side='right'] span { left: .34em; }
+
+/* an upright screen is the shape of the film, so the doors leave altogether */
+@media (max-aspect-ratio: 1/1) {
+  .section { height: 210vh; }
+  .pin { --film: 100vw; }
+  .door span { font-size: 11.6vw; }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .controls { bottom: 14px; gap: 6px; }
+  .controls button { min-width: 0; min-height: 44px; padding: 0 1em; font-size: 14px; }
+}
+@media (hover: hover) { .controls button:hover { background: var(--white); color: var(--ink); } }
+@media (prefers-reduced-motion: reduce) {
+  .section { height: auto; }
+  .pin { --open: 1; position: relative; }
+}

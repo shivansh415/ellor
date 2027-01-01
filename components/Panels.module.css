@@ -1,0 +1,35 @@
+.section { display: flex; gap: 5px; height: 100vh; height: 100svh; min-height: 600px; background: var(--paper); }
+.panel { position: relative; flex: 1; overflow: hidden; color: var(--white); text-decoration: none; transition: flex-grow 1s var(--ease-out); }
+.panel[data-open] { flex-grow: 3.1; }
+.panel > img { position: absolute; left: 50%; top: 0; width: max(100%, 58vw); max-width: none; height: 100%; translate: -50% 0; object-fit: cover; }
+.panel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 26%, rgb(32 21 19 / .88) 82%); }
+.words { position: absolute; z-index: 1; left: clamp(18px, 2vw, 38px); right: clamp(18px, 2vw, 38px); bottom: clamp(22px, 4vh, 44px); display: block; }
+.words h2 { max-width: 9em; font: var(--weight, 400) clamp(20px, 1.85vw, 38px)/max(1.12, var(--lead, 0)) var(--head); letter-spacing: -.03em; transition: font-size .8s var(--ease-out); }
+.panel[data-open] h2 { font-size: clamp(30px, 2.9vw, 58px); }
+.more { display: grid; justify-items: start; gap: 8px; width: min(44vw, 620px); max-height: 0; overflow: hidden; opacity: 0; transition: max-height .9s var(--ease-out), opacity .25s; }
+.panel[data-open] .more { max-height: 320px; opacity: 1; transition: max-height .9s var(--ease-out), opacity .6s .3s; }
+.question { margin-top: 14px; font: var(--weight, 400) clamp(20px, 1.7vw, 30px)/max(1.2, var(--lead, 0)) var(--head); letter-spacing: -.02em; }
+.text { font-size: clamp(16px, 1.15vw, 19px); }
+/* touch, and anything too narrow for four doors */
+@media (max-width: 1100px), (hover: none) {
+  .section { flex-direction: column; gap: 0; height: auto; min-height: 0; }
+  .panel, .panel[data-open] { position: sticky; top: 0; flex: none; height: 86vh; height: 86svh; }
+  .panel > img { width: 100%; }
+  .words h2, .panel[data-open] h2 { max-width: none; font-size: clamp(34px, 6.4vw, 66px); }
+  .more, .panel[data-open] .more { width: auto; max-width: 620px; max-height: none; opacity: 1; }
+  .question { font-size: clamp(20px, 3vw, 28px); }
+  .text { font-size: clamp(16px, 2.3vw, 20px); }
+  .panel::after { background: linear-gradient(transparent 18%, rgb(32 21 19 / .92) 70%); }
+}
+@media (min-width: 861px) and (orientation: landscape) and (hover: none), (min-width: 861px) and (max-width: 1100px) and (orientation: landscape) {
+  .section { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .panel, .panel[data-open] { position: relative; height: 88vh; height: 88svh; }
+  .words h2, .panel[data-open] h2 { font-size: clamp(30px, 3.4vw, 52px); }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .panel, .panel[data-open] { position: relative; height: 100vh; height: 100svh; }
+  .words h2, .panel[data-open] h2 { font-size: 28px; }
+  .question { margin-top: 6px; font-size: 18px; }
+  .text { font-size: 15px; line-height: 1.4; }
+}
+@media (prefers-reduced-motion: reduce) { .panel, .more { transition: none !important; } }

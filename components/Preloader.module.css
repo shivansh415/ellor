@@ -1,0 +1,6 @@
+.loader { position: fixed; inset: 0; z-index: 60; background: var(--paper); pointer-events: none; }
+.loader canvas { display: block; width: 100%; height: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .loader { display: none; }
+}

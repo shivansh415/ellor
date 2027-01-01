@@ -1,0 +1,63 @@
+.section { position: relative; height: 480vh; background: var(--paper); color: var(--ink); }
+.pin { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+
+/* the claim, with the market shouting inside it */
+.statement {
+  --size: min(5.75vw, 14.5vh);
+  position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(76px, 12vh, 130px) var(--gutter) clamp(30px, 7vh, 80px);
+}
+.claim { font: var(--weight, 400) var(--size)/max(1.34, var(--lead, 0)) var(--head); letter-spacing: -.03em; }
+.row { display: block; }
+.pill {
+  position: relative; display: inline-block; width: 2.55em; height: .94em; margin: 0 .04em 0 .1em; overflow: hidden; border-radius: 99px;
+  vertical-align: -.14em; transform: translateZ(0);
+}
+.pill img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pill[data-pill='tower'] img { visibility: hidden; }
+.noise { position: absolute; inset: -1px; display: flex; align-items: center; background: var(--ink); color: var(--white); }
+.noise { direction: ltr; }
+[dir='rtl'] .noise > span { animation-direction: reverse; }
+.noise > span { display: flex; flex: none; animation: shout 9s linear infinite; }
+.noise b { flex: none; padding-right: 1.1em; font: 600 max(.3em, 13px)/1 var(--body); letter-spacing: -.01em; white-space: nowrap; }
+.pill[data-pill='lounge'] .noise > span { animation-direction: reverse; animation-duration: 11s; }
+.pill[data-pill='tower'] .noise > span { animation-duration: 14s; }
+@keyframes shout { to { transform: translateX(-50%); } }
+
+.rule { height: 1px; margin: clamp(28px, 8vh, 96px) 0 clamp(20px, 4vh, 44px); background: currentColor; opacity: .55; transform-origin: var(--start) 50%; }
+.turn { align-self: flex-end; width: 57%; font: var(--weight, 400) min(2.7vw, 7.4vh)/max(1.5, var(--lead, 0)) var(--head); letter-spacing: -.02em; }
+
+.turn .pill { width: 3.6em; height: 1.16em; vertical-align: -.27em; }
+
+/* what is left when it goes quiet */
+.scene { position: absolute; inset: 0; clip-path: inset(50%); color: var(--white); background: var(--espresso); }
+.scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; will-change: transform; }
+.shade { position: absolute; inset: 0; opacity: 0; background: linear-gradient(90deg, rgb(32 18 12 / .66), rgb(32 18 12 / .4) 42%, rgb(32 18 12 / 0) 72%), linear-gradient(180deg, rgb(32 18 12 / .5), rgb(32 18 12 / 0) 24%); }
+/* in Arabic the picture and its shade are mirrored, so the words keep the open side */
+[dir='rtl'] :is(.scene img, .shade) { scale: -1 1; }
+.answers { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(30px, 9vh, 100px); }
+.answer { overflow: hidden; padding-bottom: .12em; font: var(--weight, 400) min(4.95vw, 13.5vh)/max(1.14, var(--lead, 0)) var(--head); letter-spacing: -.03em; }
+.answer span { display: block; }
+.wait { margin-top: 1.1em; font: var(--weight, 400) min(1.9vw, 5.6vh)/max(1.4, var(--lead, 0)) var(--head); }
+
+@media (max-width: 960px) and (orientation: portrait) {
+  .section { height: 440vh; }
+  .claim { font-size: min(10.6vw, 7.4vh); line-height: 1.3; }
+  .row { display: inline; }
+  .turn { align-self: stretch; width: auto; font-size: min(6.4vw, 4.2vh); }
+  .pill { width: 2.3em; }
+  .answer { font-size: min(10.6vw, 7.4vh); }
+  .scene img { object-position: 71% 50%; }
+  .wait { max-width: 15em; font-size: min(5.6vw, 4vh); }
+  .shade { background: linear-gradient(0deg, rgb(32 18 12 / .78), rgb(32 18 12 / .5) 42%, rgb(32 18 12 / 0) 72%), linear-gradient(180deg, rgb(32 18 12 / .5), rgb(32 18 12 / 0) 20%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section, .pin { height: auto; }
+  .pin { position: static; }
+  .statement { min-height: 80vh; }
+  .noise { display: none; }
+  .pill[data-pill='tower'] img { visibility: visible; }
+  .scene { position: relative; height: 100vh; height: 100dvh; clip-path: none; }
+  .shade { opacity: 1; }
+}

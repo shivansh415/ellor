@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>ELLOR website, desktop and phone</title>
+<style>
+@font-face { font-family: Arvo; src: url(/screens/arvo.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Inter; src: url(/screens/inter.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { --pad: clamp(16px, 2.4vw, 44px); display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); height: 100vh; height: 100dvh; overflow: hidden; background: #cbbba9; color: #2f1613; font: 400 16px/1.4 Inter, system-ui, sans-serif; }
+header, footer { display: flex; align-items: center; justify-content: space-between; gap: 12px 28px; padding: clamp(12px, 2vh, 22px) var(--pad); }
+h1 { margin: 0; font: 400 clamp(19px, 1.7vw, 26px)/1.1 Arvo, serif; letter-spacing: -.02em; white-space: nowrap; }
+nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+button, .open { appearance: none; flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: none; color: inherit; font: inherit; text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
+nav button[aria-pressed="true"] { background: #2f1613; color: #faf6f1; }
+@media (hover: hover) { nav button:not([aria-pressed="true"]):hover, #play:hover { background: rgb(47 22 19 / .1); } }
+:focus-visible { outline: 2px solid #2f1613; outline-offset: 2px; }
+main { position: relative; min-height: 0; }
+.screen { position: absolute; overflow: hidden; background: #201513; box-shadow: 0 40px 70px -30px rgb(47 22 19 / .55), 0 0 0 1px rgb(47 22 19 / .16); }
+.screen iframe { display: block; border: 0; transform-origin: 0 0; background: #efe7df; }
+#phone { border: 7px solid #201513; }
+footer p { margin: 0; }
+#play { background: rgb(47 22 19 / .1); min-width: 164px; justify-content: center; }
+.open { background: #2f1613; color: #faf6f1; }
+@media (max-width: 860px) {
+  header { flex-direction: column; align-items: stretch; }
+  nav { margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad); }
+  footer p { display: none; }
+  #desktop { display: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>ELLOR website</h1>
+  <nav aria-label="Pages"></nav>
+</header>
+<main>
+  <div class="screen" id="desktop"><iframe title="Desktop screen" width="1440" height="900"></iframe></div>
+  <div class="screen" id="phone"><iframe title="Phone screen" width="390" height="844"></iframe></div>
+</main>
+<footer>
+  <button id="play" type="button">Pause scrolling</button>
+  <p>Both screens are the real website. Scroll or click inside either one.</p>
+  <a class="open" href="/" target="_blank" rel="noopener">Open full website</a>
+</footer>
+<script>
+const PAGES = [['Home', '/'], ['About', '/about'], ['How we work', '/how-we-work'], ['Services', '/services'], ['Renovation', '/property-renovation-dubai'], ['Properties', '/properties'], ['Insights', '/insights'], ['Consultation', '/book-consultation']];
+const nav = document.querySelector('nav'), play = document.querySelector('#play'), open = document.querySelector('.open');
+const screens = [['desktop', 1440, 900], ['phone', 390, 844]].map(([id, w, h]) => ({ box: document.getElementById(id), frame: document.querySelector(`#${id} iframe`), w, h, hold: 0, y: 0 }));
+const [desktop, phone] = screens;
+let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* the two screens share the stage: same bottom line, phone in front */
+function fit() {
+  const stage = document.querySelector('main'), W = stage.clientWidth, H = stage.clientHeight, pad = parseFloat(getComputedStyle(document.querySelector('header')).paddingLeft);
+  const small = innerWidth <= 860, bezel = 14;
+  const place = (s, scale, left, top) => {
+    const edge = s === phone ? bezel : 0;
+    s.box.style.cssText = `width:${s.w * scale + edge}px;height:${s.h * scale + edge}px;left:${left}px;top:${top}px;border-radius:${s === phone ? 52 * scale : 6}px`;
+    s.frame.style.transform = `scale(${scale})`;
+  };
+  const p = Math.min((H - bezel - 6) / phone.h, (small ? W - pad * 2 - bezel : W * .26) / phone.w);
+  const pw = phone.w * p + bezel;
+  if (small) return place(phone, p, (W - pw) / 2, 0);
+  const gap = pad, d = Math.min((W - pad * 2 - gap - pw) / desktop.w, (H - 6) / desktop.h);
+  const total = desktop.w * d + gap + pw, x = (W - total) / 2, tall = Math.max(desktop.h * d, phone.h * p + bezel), y = Math.max(0, (H - tall) / 2 - 4);
+  place(desktop, d, x, y + tall - desktop.h * d);
+  place(phone, p, x + desktop.w * d + gap, y + tall - phone.h * p - bezel);
+}
+
+function show(i) {
+  [...nav.children].forEach((b, n) => b.setAttribute('aria-pressed', n === i));
+  open.href = PAGES[i][1];
+  for (const s of screens) {
+    if (s === desktop && innerWidth <= 860) continue;
+    s.frame.src = PAGES[i][1];
+  }
+}
+PAGES.forEach(([name], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.onclick = () => show(i); nav.append(b); });
+
+/* a hand inside a screen takes it over; it carries on by itself a little later */
+for (const s of screens) s.frame.addEventListener('load', () => {
+  const win = s.frame.contentWindow, take = () => { s.hold = performance.now() + 5000; };
+  s.hold = performance.now() + 1800; s.dir = 1;
+  for (const type of ['wheel', 'pointerdown', 'touchmove', 'keydown']) win.addEventListener(type, take, { passive: true });
+});
+let last = 0;
+function step(now) {
+  const dt = Math.min(50, now - last); last = now;
+  if (running) for (const s of screens) {
+    const win = s.frame.contentWindow, doc = s.frame.contentDocument;
+    if (!doc?.body || now < s.hold || s.box.offsetParent === null) { if (win) s.y = win.scrollY; continue; }
+    // the opening of the home page holds the scroll until it is over
+    if (doc.querySelector('header[data-hidden]')) continue;
+    const max = doc.documentElement.scrollHeight - win.innerHeight;
+    if (Math.abs(win.scrollY - s.y) > 40) s.y = win.scrollY;
+    if (s.y >= max - 1) { if (s.end) { if (now > s.end) { s.end = 0; s.y = 0; win.scrollTo(0, 0); s.hold = now + 1500; } } else s.end = now + 2500; continue; }
+    s.y = Math.min(max, s.y + win.innerHeight * .00032 * dt);
+    win.scrollTo(0, s.y);
+  }
+  requestAnimationFrame(step);
+}
+play.onclick = () => { running = !running; label(); };
+const label = () => { play.textContent = running ? 'Pause scrolling' : 'Scroll by itself'; };
+addEventListener('resize', fit);
+label(); fit(); show(0); requestAnimationFrame(step);
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+@property --rise { syntax: '<number>'; inherits: false; initial-value: 1; }
+.section { position: relative; height: 175vh; }
+.pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.words { position: relative; z-index: 1; width: min(57vw, 1150px); padding-block-start: clamp(92px, 12vh, 130px); padding-inline-start: var(--gutter); }
+.row { position: absolute; inset: 0; display: flex; gap: 5px; }
+/* a window onto a full-height photograph; only its height changes, so the room never stretches */
+.tower { position: relative; flex: 1; overflow: hidden; clip-path: inset(calc((100% - var(--h) * var(--rise)) * (1 - var(--g, 0))) 0 0 0); animation: rise 1.5s calc(var(--i) * .08s + .15s) cubic-bezier(.2, .8, .2, 1) both; }
+.tower img { position: absolute; left: -12%; top: 0; width: 124%; height: 100%; object-fit: cover; translate: calc(var(--mx, 0) * (6px + var(--i) * 3px)) 0; transition: translate 1.1s var(--ease-out); }
+@keyframes rise { from { --rise: 0; } }
+
+@media (max-width: 860px), (max-height: 560px) {
+  .section { height: auto; }
+  .pin { position: relative; height: auto; overflow: visible; }
+  .words { width: auto; padding: 96px var(--gutter) 0; }
+  .row { position: relative; inset: auto; height: 58vh; height: 58svh; margin-top: -4vh; gap: 4px; }
+  .tower:nth-child(n + 6) { display: none; }
+  .tower:nth-child(1) { --h: 34% !important; }
+  .tower:nth-child(2) { --h: 56% !important; }
+  .tower:nth-child(3) { --h: 46% !important; }
+  .tower:nth-child(4) { --h: 86% !important; }
+  .tower:nth-child(5) { --h: 68% !important; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .words { width: min(74vw, 640px); padding-top: 74px; }
+  .row { height: 86vh; margin-top: -8vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section { height: auto; }
+  .tower { animation: none; }
+}

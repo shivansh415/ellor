@@ -1,0 +1,41 @@
+.section { position: relative; background: var(--paper); color: var(--ink); }
+.pin { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: clip; }
+.rail { position: relative; display: flex; width: max-content; height: 100%; gap: clamp(18px, 2.6vw, 48px); padding: 92px var(--gutter) 44px; will-change: transform; }
+.top { flex: none; display: flex; flex-direction: column; justify-content: space-between; gap: 30px; padding-top: 14px; width: min(calc(100vw - var(--gutter) * 2 - 90px), 46vw); padding-inline-end: 3vw; }
+.top h2 { font: var(--weight, 400) clamp(40px, 6.4vw, 124px)/max(1.02, var(--lead, 0)) var(--head); letter-spacing: -.04em; }
+.top p { max-width: 21em; font-size: clamp(16px, 1.3vw, 21px); }
+
+.card { flex: none; display: flex; flex-direction: column; width: clamp(280px, 62vh, 620px); color: inherit; text-decoration: none; }
+.card:nth-child(odd) { padding-top: 6vh; }
+.picture { flex: 1; min-height: 0; display: block; overflow: hidden; border-radius: 6px; }
+.picture img { display: block; width: 118%; max-width: none; height: 100%; margin-inline-start: -9%; object-fit: cover; }
+.question { margin-top: 20px; min-height: 2.3em; font: var(--weight, 400) clamp(24px, 3.7vh, 42px)/max(1.14, var(--lead, 0)) var(--head); letter-spacing: -.025em; text-wrap: balance; }
+.name { margin-top: 10px; display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; }
+.name::before { content: ''; width: 28px; height: 1px; background: currentColor; transition: width .5s var(--ease-out); }
+.progress { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 20px; height: 2px; background: rgb(47 22 19 / .16); }
+.progress::after { content: ''; position: absolute; inset: 0; background: var(--ink); transform: scaleX(var(--t, 0)); transform-origin: var(--start) 50%; }
+
+@media (hover: hover) {
+  .card:hover .name::before { width: 56px; }
+}
+@media (max-width: 860px) and (orientation: portrait) {
+  .top { width: calc(100vw - var(--gutter) * 2 - 50px); }
+  .top h2 { font-size: clamp(42px, 13vw, 92px); }
+  .card { width: 76vw; }
+  .question { font-size: clamp(23px, 6.4vw, 38px); min-height: 3.4em; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .rail { padding: 68px var(--gutter) 28px; }
+  .top { gap: 12px; padding-top: 6px; }
+  .top h2 { font-size: 38px; }
+  .card { width: 300px; }
+  .card:nth-child(odd) { padding-top: 0; }
+  .question { margin-top: 10px; font-size: 19px; }
+  .name { margin-top: 4px; }
+  .progress { bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pin { height: auto; overflow-x: auto; }
+  .rail { height: 100vh; }
+  .progress { display: none; }
+}
